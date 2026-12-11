@@ -10,6 +10,7 @@ export function validate(exhibition, fileExists) {
     ids.add(h.id);
     if (!h.name) errors.push(`hall "${h.id}" has no name`);
     if (Boolean(h.pano) === Boolean(h.video)) errors.push(`hall "${h.id}" needs exactly one of pano or video`);
+    if (h.video && !h.thumb) errors.push(`hall "${h.id}": video halls need a thumb (shown before play)`);
     const file = h.pano || h.video;
     if (file) {
       kinds.add(h.pano ? 'pano' : 'video');
@@ -17,7 +18,7 @@ export function validate(exhibition, fileExists) {
     }
   }
   if (kinds.size > 1) errors.push('cannot mix photo and video halls in one exhibition (use separate pages)');
-  for (const f of [exhibition.cover, ...halls.map((h) => h.thumb)]) {
+  for (const f of [exhibition.cover, exhibition.hero360, exhibition.hero360Mobile, exhibition.coverMobile, ...halls.map((h) => h.thumb)]) {
     if (f && !fileExists(f)) errors.push(`file not found: ${f}`);
   }
   if (!ids.has(exhibition.start)) errors.push(`start hall "${exhibition.start}" does not exist`);

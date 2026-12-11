@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { validate } from '../validate.js';
-import { exhibition as photos } from '../content.photos.js';
-import { exhibition as video } from '../content.video.js';
+import { validate } from '../js/validate.js';
+import { exhibition as photos } from '../content/photos.js';
+import { exhibition as video } from '../content/video.js';
 
 const yes = () => true;
 const no = () => false;
@@ -51,4 +51,9 @@ test('missing thumb or cover file is reported with its path', () => {
   const out = validate(e, (p) => p.startsWith('media/panos')).join('\n');
   assert.match(out, /media\/images\/a\.jpg/);
   assert.match(out, /media\/images\/cover\.jpg/);
+});
+
+test('a video hall without a thumb is flagged', () => {
+  const v = { id: 'v', name: 'v', video: 'media/videos/v.mp4' };
+  assert.match(validate(ex([v]), yes).join('\n'), /thumb/);
 });

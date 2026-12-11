@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>360° Video Exhibition</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#090b12">
 <meta name="description" content="360° Video Exhibition — an immersive 360° exhibition.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400..700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/video-plugin@5.15.1/index.min.css">
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/viewer.css">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
@@ -38,8 +41,8 @@
 <p id="notice" role="alert" hidden></p>
 <p id="hint"><span data-icon="drag"></span><span id="hintText"></span></p>
 <script type="module">
-import { bootVideo } from './app.js';
-import { exhibition } from './content.video.js';
+import { bootVideo } from './js/app.js';
+import { exhibition } from './content/video.js';
 bootVideo(exhibition);
 </script>
 </body>

@@ -4,26 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Virtual Exhibition</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#090b12">
 <meta name="description" content="An immersive 360° virtual exhibition: walk through halls and watch 360° videos.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.min.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/landing.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+  "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+  "@photo-sphere-viewer/autorotate-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/autorotate-plugin@5.15.1/index.module.js"
+} }
+</script>
 </head>
-<body>
-<header class="siteBar">
+<body class="landing">
+<header class="siteBar" id="siteBar">
   <a class="brand" href="./"><span data-icon="globe"></span><span id="brandName"></span></a>
-  <nav aria-label="Sections"><a href="#halls">Halls</a><a href="#videos">Videos</a></nav>
+  <nav aria-label="Sections"><a href="#halls">Halls</a><a href="#videos">Videos</a><a class="cta" id="navCta" href="tour.html">Enter</a></nav>
 </header>
-<section class="hero">
-  <img class="heroImg" id="heroImg" alt="" fetchpriority="high">
+<section class="hero" id="hero">
+  <div class="heroViewer" id="heroViewer" aria-hidden="true"></div>
+  <div class="heroShade"></div>
   <div class="heroBody">
     <h1 id="heroTitle"></h1><p id="heroText"></p>
     <div class="heroActions" id="heroActions"></div>
+    <ul class="heroFacts" id="heroFacts"></ul>
   </div>
+  <p class="dragHint"><span data-icon="drag"></span>Drag to look around</p>
 </section>
 <main id="main"></main>
-<footer class="foot"><span id="footName"></span><span>360° viewer by <a href="https://photosphere-viewer.js.org/">Photo Sphere Viewer</a></span></footer>
-<script type="module" src="landing.js"></script>
+<footer class="foot"><span id="footName"></span><span>© <span id="year"></span></span><small id="credits"></small></footer>
+<script type="module" src="js/landing.js"></script>
 </body>
 </html>

@@ -84,7 +84,7 @@ export function bootPhotos(ex) {
   const setCurrent = setupShell(ex, first, (id) => tour.setCurrentNode(id));
   viewer.getPlugin(MarkersPlugin).addEventListener('select-marker', (e) => panel.open(e.marker.data.data));
   tour.addEventListener('node-changed', (e) => { setCurrent(e.node.id); panel.close(); });
-  viewer.addEventListener('panorama-error', () => showNotice('Could not load this hall\'s image. Check the file path in content.photos.js.'));
+  viewer.addEventListener('panorama-error', () => showNotice('Could not load this hall\'s image. Check the file path in content/photos.js.'));
 }
 
 export async function bootVideo(ex) {
@@ -101,6 +101,20 @@ export async function bootVideo(ex) {
     plugins: [[VideoPlugin, { progressbar: true, bigbutton: true }]],
   });
   window.__psv = viewer;
-  const setCurrent = setupShell(ex, first, (id) => { setCurrent(id); viewer.setPanorama({ source: byId[id].video }); });
-  viewer.addEventListener('panorama-error', () => showNotice('Could not load this video. Put your 360 video in media/videos/ and check the path in content.video.js.'));
+  // Before play the 360 canvas is empty: show the card thumbnail until the video plays (skipped if a hall has no thumb).
+  const stage = $('viewer');
+  const video = viewer.getPlugin(VideoPlugin);
+  const showPoster = (id) => {
+    const thumb = byId[id].thumb;
+    stage.style.backgroundImage = thumb ? `url("${thumb}")` : '';
+    stage.classList.toggle('waiting', Boolean(thumb));
+  };
+  showPoster(first);
+  video.addEventListener('play-pause', (e) => { if (e.playing) stage.classList.remove('waiting'); });
+  // Picking a video from the menu is a clear "play this": start it, which also clears the poster.
+  const setCurrent = setupShell(ex, first, async (id) => {
+    setCurrent(id); showPoster(id);
+    try { await viewer.setPanorama({ source: byId[id].video }); video.play(); } catch { /* panorama-error shows the notice */ }
+  });
+  viewer.addEventListener('panorama-error', () => showNotice('Could not load this video. Put your 360 video in media/videos/ and check the path in content/video.js.'));
 }
