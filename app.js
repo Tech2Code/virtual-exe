@@ -1,33 +1,49 @@
 import { Viewer } from '@photo-sphere-viewer/core';
 import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
 import { VirtualTourPlugin } from '@photo-sphere-viewer/virtual-tour-plugin';
+import { icon, hydrateIcons } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const deg = (n) => `${n}deg`;
 
 function showNotice(msg) { const n = $('notice'); n.textContent = msg; n.hidden = false; }
 
-function setupShell(ex, onPick) {
-  document.title = ex.title;
+// ?hall=<id> deep-links straight into a hall; unknown ids fall back to ex.start.
+function startId(ex) {
+  const q = new URLSearchParams(location.search).get('hall');
+  return ex.halls.some((h) => h.id === q) ? q : ex.start;
+}
+
+// Builds hall menu + top bar. Returns setCurrent(id) to keep them in sync.
+function setupShell(ex, first, onPick) {
+  hydrateIcons();
   $('siteTitle').textContent = ex.title;
-  $('introTitle').textContent = ex.title;
-  $('introSub').textContent = ex.subtitle;
-  $('introText').textContent = ex.intro;
-  if (sessionStorage.getItem('intro-seen')) $('intro').hidden = true;
-  $('startBtn').addEventListener('click', () => { $('intro').hidden = true; sessionStorage.setItem('intro-seen', '1'); });
+  $('hintText').textContent = ex.hint ?? '';
+  $('hint').hidden = !ex.hint;
   const menu = $('hallMenu');
+  const list = $('hallList');
   for (const h of ex.halls) {
+    const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.id = h.id;
     const img = document.createElement('img');
-    img.alt = ''; img.loading = 'lazy'; if (h.thumb || h.pano) img.src = h.thumb || h.pano;
+    img.alt = ''; img.loading = 'lazy'; img.src = h.thumb ?? '';
     const t = document.createElement('span'); t.textContent = h.name;
     const here = document.createElement('small'); here.textContent = 'You are here';
-    b.append(img, t, here);
-    b.addEventListener('click', () => onPick(h.id));
-    menu.append(b);
+    const txt = document.createElement('div'); txt.append(t, here);
+    b.append(img, txt);
+    b.addEventListener('click', () => { menu.hidePopover?.(); onPick(h.id); });
+    li.append(b); list.append(li);
   }
-  return (id) => menu.querySelectorAll('button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.id === id));
+  const byId = Object.fromEntries(ex.halls.map((h) => [h.id, h]));
+  function setCurrent(id) {
+    $('hallName').textContent = byId[id].name;
+    document.title = `${byId[id].name} · ${ex.title}`;
+    list.querySelectorAll('button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.id === id));
+    history.replaceState(null, '', `?hall=${encodeURIComponent(id)}`);
+  }
+  setCurrent(first);
+  return setCurrent;
 }
 
 function setupPanel(viewerEl) {
@@ -49,25 +65,25 @@ function setupPanel(viewerEl) {
 }
 
 export function bootPhotos(ex) {
+  const first = startId(ex);
   const nodes = ex.halls.map((h) => ({
-    id: h.id, name: h.name, panorama: h.pano, thumbnail: h.thumb || h.pano,
+    id: h.id, name: h.name, panorama: h.pano, thumbnail: h.thumb,
     links: (h.links ?? []).map((l) => ({ nodeId: l.to, name: l.label, position: { yaw: deg(l.yaw), pitch: deg(l.pitch) } })),
     markers: (h.spots ?? []).map((s, i) => ({
       id: `${h.id}-${i}`, position: { yaw: deg(s.yaw), pitch: deg(s.pitch) },
-      html: '<span class="dot"></span>', size: { width: 32, height: 32 }, tooltip: s.title, data: s,
+      html: `<span class="dot">${icon('info')}</span>`, size: { width: 36, height: 36 }, tooltip: s.title, data: s,
     })),
   }));
   const viewer = new Viewer({
     container: $('viewer'), navbar: ['zoom', 'move', 'fullscreen'], touchmoveTwoFingers: false,
-    plugins: [MarkersPlugin, [VirtualTourPlugin, { nodes, startNodeId: ex.start, renderMode: '3d', preload: true }]],
+    plugins: [MarkersPlugin, [VirtualTourPlugin, { nodes, startNodeId: first, renderMode: '3d', preload: true }]],
   });
   window.__psv = viewer;
   const tour = viewer.getPlugin(VirtualTourPlugin);
   const panel = setupPanel($('viewer'));
-  const mark = setupShell(ex, (id) => tour.setCurrentNode(id));
-  mark(ex.start);
+  const setCurrent = setupShell(ex, first, (id) => tour.setCurrentNode(id));
   viewer.getPlugin(MarkersPlugin).addEventListener('select-marker', (e) => panel.open(e.marker.data.data));
-  tour.addEventListener('node-changed', (e) => { mark(e.node.id); panel.close(); });
+  tour.addEventListener('node-changed', (e) => { setCurrent(e.node.id); panel.close(); });
   viewer.addEventListener('panorama-error', () => showNotice('Could not load this hall\'s image. Check the file path in content.photos.js.'));
 }
 
@@ -76,15 +92,15 @@ export async function bootVideo(ex) {
     import('@photo-sphere-viewer/equirectangular-video-adapter'),
     import('@photo-sphere-viewer/video-plugin'),
   ]);
+  const first = startId(ex);
   const byId = Object.fromEntries(ex.halls.map((h) => [h.id, h]));
   const viewer = new Viewer({
     container: $('viewer'), navbar: ['videoPlay', 'videoVolume', 'videoTime', 'zoom', 'move', 'fullscreen'],
     adapter: [EquirectangularVideoAdapter, { muted: false }],
-    panorama: { source: byId[ex.start].video },
+    panorama: { source: byId[first].video },
     plugins: [[VideoPlugin, { progressbar: true, bigbutton: true }]],
   });
   window.__psv = viewer;
-  const mark = setupShell(ex, (id) => { mark(id); viewer.setPanorama({ source: byId[id].video }); });
-  mark(ex.start);
+  const setCurrent = setupShell(ex, first, (id) => { setCurrent(id); viewer.setPanorama({ source: byId[id].video }); });
   viewer.addEventListener('panorama-error', () => showNotice('Could not load this video. Put your 360 video in media/videos/ and check the path in content.video.js.'));
 }

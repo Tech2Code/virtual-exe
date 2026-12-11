@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virtual Exhibition</title>
+<meta name="description" content="Virtual Exhibition — an immersive 360° exhibition.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.min.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="viewer.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+  "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+  "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.module.js",
+  "@photo-sphere-viewer/virtual-tour-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.module.js",
+  "@photo-sphere-viewer/video-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/video-plugin@5.15.1/index.module.js",
+  "@photo-sphere-viewer/equirectangular-video-adapter": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/equirectangular-video-adapter@5.15.1/index.module.js"
+} }
+</script>
+</head>
+<body>
+<div id="viewer" aria-label="360 degree view"></div>
+<header class="hud">
+  <a class="iconBtn" href="./" aria-label="Back to exhibition home"><span data-icon="home"></span></a>
+  <div class="where"><small id="siteTitle"></small><b id="hallName"></b></div>
+  <a class="pill" href="video.html"><span data-icon="video"></span><span class="label">360° videos</span></a>
+  <button class="pill" type="button" popovertarget="hallMenu" aria-label="Halls"><span data-icon="halls"></span><span class="label">Halls</span></button>
+</header>
+<nav id="hallMenu" popover aria-label="Halls"><h2>Halls</h2><ul id="hallList"></ul></nav>
+<aside id="infoPanel" role="dialog" aria-labelledby="panelTitle" hidden>
+  <button id="panelClose" type="button" aria-label="Close"><span data-icon="close"></span></button>
+  <h2 id="panelTitle"></h2><div id="panelBody"></div>
+</aside>
+<p id="notice" role="alert" hidden></p>
+<p id="hint"><span data-icon="drag"></span><span id="hintText"></span></p>
+<script type="module">
+import { bootPhotos } from './app.js';
+import { exhibition } from './content.photos.js';
+bootPhotos(exhibition);
+</script>
+</body>
+</html>
