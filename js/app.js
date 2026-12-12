@@ -8,6 +8,7 @@ const deg = (n) => `${n}deg`;
 
 // Portrait phones: PSV's default fov is for landscape, so they open zoomed in. Start fully zoomed out with a wider fov.
 const phoneView = () => (matchMedia('(max-width: 700px), (pointer: coarse)').matches ? { defaultZoomLvl: 0, maxFov: 110 } : {});
+const isPhone = () => matchMedia('(max-width: 700px), (pointer: coarse)').matches;
 
 function showNotice(msg) { const n = $('notice'); n.textContent = msg; n.hidden = false; }
 
@@ -51,7 +52,14 @@ function setupShell(ex, first, onPick) {
 
 function setupPanel(viewerEl) {
   const panel = $('infoPanel');
-  const close = () => { if (panel.hidden) return; panel.hidden = true; viewerEl.focus(); };
+  let timer;
+  const close = () => { clearTimeout(timer); if (panel.hidden) return; panel.hidden = true; viewerEl.focus(); };
+  // Auto-hide after a while, but never while the user is reading/touching it or a video is inside.
+  const arm = () => { clearTimeout(timer); if (!panel.querySelector('video')) timer = setTimeout(close, 9000); };
+  panel.addEventListener('pointerenter', () => clearTimeout(timer));
+  panel.addEventListener('pointerleave', arm);
+  panel.addEventListener('focusin', () => clearTimeout(timer));
+  panel.addEventListener('pointerdown', () => clearTimeout(timer));
   $('panelClose').addEventListener('click', close);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   return {
@@ -62,7 +70,7 @@ function setupPanel(viewerEl) {
       if (spot.image) { const i = document.createElement('img'); i.src = spot.image; i.alt = spot.title; body.append(i); }
       if (spot.video) { const v = document.createElement('video'); v.src = spot.video; v.controls = true; v.preload = 'metadata'; body.append(v); }
       const p = document.createElement('p'); p.textContent = spot.text ?? ''; body.append(p);
-      panel.hidden = false; $('panelClose').focus();
+      panel.hidden = false; arm();
     },
   };
 }
@@ -78,8 +86,9 @@ export function bootPhotos(ex) {
     })),
   }));
   const viewer = new Viewer({
-    container: $('viewer'), navbar: ['zoom', 'move', 'fullscreen'], touchmoveTwoFingers: false, ...phoneView(),
-    plugins: [MarkersPlugin, [VirtualTourPlugin, { nodes, startNodeId: first, renderMode: '3d', preload: true }]],
+    container: $('viewer'), navbar: ['zoom', 'move', 'fullscreen'], touchmoveTwoFingers: false, loadingTxt: '', ...phoneView(),
+    // preload + fade, no loader overlay: hall changes cross-fade instead of showing a "loading" popup.
+    plugins: [MarkersPlugin, [VirtualTourPlugin, { nodes, startNodeId: first, renderMode: '3d', preload: true, ...(isPhone() ? { arrowStyle: { scale: [0.35, 1] } } : {}), transitionOptions: { effect: 'fade', showLoader: false, speed: 1200 } }]],
   });
   window.__psv = viewer;
   const tour = viewer.getPlugin(VirtualTourPlugin);
@@ -99,7 +108,7 @@ export async function bootVideo(ex) {
   const byId = Object.fromEntries(ex.halls.map((h) => [h.id, h]));
   const viewer = new Viewer({
     container: $('viewer'), navbar: ['videoPlay', 'videoVolume', 'videoTime', 'zoom', 'move', 'fullscreen'],
-    adapter: [EquirectangularVideoAdapter, { muted: false }], ...phoneView(),
+    adapter: [EquirectangularVideoAdapter, { muted: false }], loadingTxt: '', ...phoneView(),
     panorama: { source: byId[first].video },
     plugins: [[VideoPlugin, { progressbar: true, bigbutton: true }]],
   });
@@ -117,7 +126,7 @@ export async function bootVideo(ex) {
   // Picking a video from the menu is a clear "play this": start it, which also clears the poster.
   const setCurrent = setupShell(ex, first, async (id) => {
     setCurrent(id); showPoster(id);
-    try { await viewer.setPanorama({ source: byId[id].video }); video.play(); } catch { /* panorama-error shows the notice */ }
+    try { await viewer.setPanorama({ source: byId[id].video }, { showLoader: false }); video.play(); } catch { /* panorama-error shows the notice */ }
   });
   viewer.addEventListener('panorama-error', () => showNotice('Could not load this video. Put your 360 video in media/videos/ and check the path in content/video.js.'));
 }
