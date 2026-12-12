@@ -6,6 +6,9 @@ import { icon, hydrateIcons } from './icons.js';
 const $ = (id) => document.getElementById(id);
 const deg = (n) => `${n}deg`;
 
+// Portrait phones: PSV's default fov is for landscape, so they open zoomed in. Start fully zoomed out with a wider fov.
+const phoneView = () => (matchMedia('(max-width: 700px), (pointer: coarse)').matches ? { defaultZoomLvl: 0, maxFov: 110 } : {});
+
 function showNotice(msg) { const n = $('notice'); n.textContent = msg; n.hidden = false; }
 
 // ?hall=<id> deep-links straight into a hall; unknown ids fall back to ex.start.
@@ -75,14 +78,14 @@ export function bootPhotos(ex) {
     })),
   }));
   const viewer = new Viewer({
-    container: $('viewer'), navbar: ['zoom', 'move', 'fullscreen'], touchmoveTwoFingers: false,
+    container: $('viewer'), navbar: ['zoom', 'move', 'fullscreen'], touchmoveTwoFingers: false, ...phoneView(),
     plugins: [MarkersPlugin, [VirtualTourPlugin, { nodes, startNodeId: first, renderMode: '3d', preload: true }]],
   });
   window.__psv = viewer;
   const tour = viewer.getPlugin(VirtualTourPlugin);
   const panel = setupPanel($('viewer'));
   const setCurrent = setupShell(ex, first, (id) => tour.setCurrentNode(id));
-  viewer.getPlugin(MarkersPlugin).addEventListener('select-marker', (e) => panel.open(e.marker.data.data));
+  viewer.getPlugin(MarkersPlugin).addEventListener('select-marker', (e) => panel.open(e.marker.data));
   tour.addEventListener('node-changed', (e) => { setCurrent(e.node.id); panel.close(); });
   viewer.addEventListener('panorama-error', () => showNotice('Could not load this hall\'s image. Check the file path in content/photos.js.'));
 }
@@ -96,7 +99,7 @@ export async function bootVideo(ex) {
   const byId = Object.fromEntries(ex.halls.map((h) => [h.id, h]));
   const viewer = new Viewer({
     container: $('viewer'), navbar: ['videoPlay', 'videoVolume', 'videoTime', 'zoom', 'move', 'fullscreen'],
-    adapter: [EquirectangularVideoAdapter, { muted: false }],
+    adapter: [EquirectangularVideoAdapter, { muted: false }], ...phoneView(),
     panorama: { source: byId[first].video },
     plugins: [[VideoPlugin, { progressbar: true, bigbutton: true }]],
   });

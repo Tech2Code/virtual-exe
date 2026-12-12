@@ -58,3 +58,25 @@ body.landing main { flex: 1; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
 @media (max-width: 560px) { .siteBar nav a:not(.cta) { display: none; } }
+
+@media (max-width: 600px) {
+  .siteBar { top: max(10px, env(safe-area-inset-top)); width: calc(100% - 20px); padding-left: 16px; }
+  .hero { min-height: 100svh; padding: 110px 20px max(28px, env(safe-area-inset-bottom)); }
+  .heroShade { background: linear-gradient(180deg, #090b12b3 0%, transparent 28%, #090b1266 45%, var(--ink) 100%); }
+  .hero h1 { font-size: clamp(2.5rem, 13vw, 3.4rem); }
+  .heroBody p { margin-top: 16px; font-size: 1rem; }
+  .heroActions { flex-direction: column; margin-top: 26px; }
+  .heroActions .btn { width: 100%; justify-content: center; min-height: 54px; }
+  .heroBody { text-align: center; }
+  .heroBody p { margin-inline: auto; }
+  .heroFacts { margin-top: 20px; justify-content: center; }
+  .wing { padding: 56px 16px 0; }
+  .wing header { margin-bottom: 22px; }
+  .grid { gap: 14px; }
+  .card, .grid[data-count] .card { min-height: 0; aspect-ratio: 4 / 5; border-radius: 20px; }
+  .card::after { background: linear-gradient(180deg, transparent 30%, #090b12f2 100%); }
+  .card .info { padding: 20px; padding-right: 80px; }
+  .card h3 { font-size: 1.5rem; }
+  .card .go { right: 16px; bottom: 16px; width: 48px; height: 48px; }
+  .card:hover, .card:hover img { transform: none; }
+}

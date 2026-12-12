@@ -4,6 +4,7 @@ body { height: 100svh; overflow: hidden; }
 #viewer.waiting .psv-canvas-container { visibility: hidden; }
 .psv-container { --psv-navbar-background: var(--glass); --psv-buttons-color: var(--paper); --psv-buttons-hover-background: #ffffff1f; --psv-main-background: var(--ink); --psv-navbar-height: 48px; --psv-buttons-height: 40px; --psv-tooltip-background: var(--ink2); }
 .psv-navbar { background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 999px; left: 50%; right: auto; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 24px); padding: 0 8px; }
+.psv--has-navbar .psv-video-progressbar { left: 12px; width: calc(100% - 24px); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px); }
 .psv-navbar .psv-button { color: var(--paper); }
 .psv-navbar .psv-button:hover { background: #ffffff1f; }
 .psv-navbar .psv-button { border-radius: 50%; }
@@ -57,3 +58,11 @@ body { height: 100svh; overflow: hidden; }
 @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
 @keyframes fade { to { opacity: 0; visibility: hidden; } }
+
+@media (max-width: 899px) {
+  #infoPanel { left: 12px; right: 12px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px); max-height: 38svh; padding: 14px 14px 14px 16px; border-radius: 18px; }
+  #infoPanel h2 { margin: 0 48px 4px 0; font-size: 1.15rem; line-height: 1.2; }
+  #infoPanel p { font-size: .9rem; line-height: 1.45; }
+  #infoPanel img, #infoPanel video { max-height: 18svh; object-fit: cover; margin-bottom: 8px; }
+  #panelClose { top: 6px; right: 6px; }
+}
